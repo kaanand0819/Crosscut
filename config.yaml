@@ -1,0 +1,22 @@
+# The default camera opens when you press Start.
+# Advanced sources: demo, an absolute video path, or an RTSP/HTTP URL.
+source: 0
+model: yolo11n.pt
+confidence: 0.3
+resize_width: 960
+frame_skip: 0
+snapshots: true
+retention_days: 7
+circle:
+  center: [0.5, 0.5]
+  # Fraction of the shorter frame dimension, so it stays a true circle.
+  radius: 0.28
+  hysteresis: 0.025
+  min_inside_frames: 3
+  min_exit_frames: 3
+  max_gap_frames: 30
+snapshot:
+  padding: 0.12
+  min_size: 24
+  jpeg_quality: 88
+# Localhost binding is enforced by the documented launch command.
