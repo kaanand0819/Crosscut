@@ -1,163 +1,118 @@
 # Crosscut
 
-A local, single-camera people counter and snapshot logger. A person counts when their bounding-box center appears inside the counting circle. Staying inside counts once; leaving and entering again adds another count. No face recognition or identity matching.
+A local workspace for counting people in video and live camera footage. Upload a clip, position a counting line, replay and annotate it, then count crossings in both directions. Camera mode counts confirmed entries into an adjustable circle. Return passes count again; tracking numbers are temporary, not identities.
 
-## Run
+[Public demo](https://crosscut-ka.netlify.app/) · [GitHub source](https://github.com/kaanand0819/Crosscut) · [Portfolio](https://kaanand-portfolio.netlify.app/#projects)
 
-This checkout already has a Python 3.13 environment and the YOLO11 nano model installed. Double-click `launch.command` on macOS, or run:
+## Start
 
-```sh
-cd /Users/kaanand/Documents/ChatGPT/Code/PassBy
-./launch.command
-```
+Install Python **3.11–3.13** and **FFmpeg** (`brew install ffmpeg` on macOS), then double-click **launch.command**. It creates the environment, installs dependencies, and opens **http://127.0.0.1:8000**. Stop the server with Control-C.
 
-The launcher opens **http://127.0.0.1:8000** in your browser. Press **Start** to open your default camera and begin counting. A green box labeled **Person #1**, **Person #2**, etc. follows each detected person. Each confirmed appearance inside the circle adds one count. The large number shows the current session; restarting the counter begins at zero while saved records remain on disk. Press **Stop** to release the camera.
-
-The first camera use may require macOS camera permission for Codex or your terminal. The page shows an actionable error if it cannot open the camera. Tracking numbers apply within a session; they do not identify a person's real identity.
-
-For a fresh checkout, install Python 3.11–3.13. The launcher creates `.venv` and installs dependencies if needed. Or install explicitly:
+For manual setup:
 
 ```sh
 python3.13 -m venv .venv
 .venv/bin/pip install -e '.[test]'
-.venv/bin/uvicorn app.api:app --host 127.0.0.1 --port 8000 --timeout-graceful-shutdown 3
+.venv/bin/python -m app.launch
 ```
 
-Do not use `--reload` for camera operation or multiple server workers: there must be one capture engine. Dependency versions tested on this Mac are in `requirements-lock.txt` (platform-specific; the project dependency ranges support fresh installs).
+YOLO11 nano weights download on first real detection if missing and stay in `data/models/`. Dependency and model installation need internet access; processing runs locally. Camera access may require macOS permission for your terminal. Errors appear in the workspace with a retry option. Use one server worker; avoid `--reload` during camera operation.
 
-## Count crossings in an uploaded video
+## Try the sample or your own video
 
-1. Select **Upload video**, then **Choose video**. MP4, MOV, M4V, AVI, MKV, and WebM containers are accepted when the installed decoder can read them (up to 1 GB). If a codec is unsupported, export as H.264 MP4 and retry.
-2. The first frame appears with a counting line. Drag the whole line or either endpoint. Drag elsewhere to draw a new line; arrow keys move a focused line.
-3. Click **Count video**. Crosscut reads the entire file from the beginning, processing every frame as quickly as the machine allows. The preview shows person boxes and the selected line; the progress bar shows completed frames.
-4. The result counts **crossings in either direction**, including return crossings. These are passes, not unique identities. Click **Export CSV** for this run, or review its snapshots and video timestamps in **History**.
+1. Open **Video studio → Try sample video** to load the bundled airport footage, or **Choose video** to upload your own. MP4, M4V, MOV, AVI, MKV, and WebM are accepted up to 1 GB when OpenCV supports their codec. Export an unsupported source as H.264 MP4.
+2. Position the counting line by dragging its endpoints or the whole line. Drag elsewhere to draw a new line; arrow keys move a focused line. The sample starts with a vertical line through the lower half of the image, where people walk.
+3. Use **Playback** to play, pause, seek, change speed (0.5×–2×), and toggle sound. Use **Count line** to edit the counting boundary.
+4. Press **Count video**. Every frame is processed from the beginning, with person boxes and progress displayed. **Stop** produces a partial result; **Count again** starts a separate session.
+5. Open **History** for snapshots, timestamps, and session filters, or **Export CSV** for the current run. **Recent clips** reopens retained uploads and their saved lines and drawings after restart.
 
-**Stop** cancels processing and labels the result partial. **Count again** starts a new session from the beginning. Choose another file to analyze a different recording. Switching back to **Camera** restores the counting circle. One source runs at a time; stop processing before switching.
+The bundled sample is an optimized, silent 1280×720 copy of the user-provided `12903821-uhd_3840_2160_24fps.mp4` (about 8.55 seconds). The supplied original is left unchanged. It is an explicitly public demo asset; other local uploads remain excluded from Git and site builds. A local YOLO11 nano run with the sample's starting line produced **3 model crossings**. This is model output, not hand-labeled ground truth or an accuracy claim; settings, model versions, and tracking can change the result.
 
-Uploads are copied only to the local app's `data/uploads/` directory, with a preview and metadata. They share the configured retention period (default 7 days); the currently selected upload is kept available while selected. No uploaded footage is sent to a cloud service. Settings apply on this running server; results remain in History after a restart, and retained files can be reopened through **Recent clips** after a server restart.
+**Watch the demo** opens a 24-second walkthrough using this same footage. Its boxes and counts come from actual local detections. The dialog also lets you load the sample into the workspace. Detection boxes appear during processing; source playback is not modified.
 
-This feature was browser-tested with a generated clip made from the public Ultralytics bus image; it is a functionality check, not a real-scene accuracy benchmark. Automated tests also decode a controlled AVI and verify a complete pair of opposite-direction crossings and saved snapshots.
+## Draw and save notes
 
-## Video playback and drawing tools
+Choose **Pen**, **Box**, **Arrow**, or **Text**. Drawing tools pause playback for precise placement. Pick blue, amber, or rose ink; type a label before placing text. Choose **Throughout the clip** or **Around this moment (2 seconds)** for timing. Drawings are visual notes and never affect counts.
 
-The redesigned **Crosscut** workspace uses a centered masthead, a charcoal canvas, blue drawing tools, and amber counting controls. It opens in **Video studio**; **Live camera** remains available.
+Notes save automatically as validated JSON alongside each local upload. **Undo** removes the latest mark, and **Export annotations** downloads editable notes and the counting line. Exports do not yet burn annotations into a video. FFmpeg creates cached H.264/AAC browser playback copies while counting reads the uploaded source. Without FFmpeg, supported MP4/WebM may play directly; other formats show a setup error.
 
-- **Playback:** play/pause, seek through the clip, choose 0.5×–2× speed, and toggle sound. Drawing tools pause playback for precise placement. During detection, the canvas shows the processing feed; afterward it returns to source playback. Detection boxes are shown during processing, not burned into the replay file.
-- **Count line:** choose this tool to position the actual counting line. Other drawing tools are visual notes and do not alter detection or counts.
-- **Pen / Box / Arrow / Text:** draw over any paused frame. Choose blue, amber, or rose ink. For text, type a label and click the canvas to place it.
-- **Timing:** choose **Throughout the clip** or **Around this moment (2 seconds)** before drawing. Timed marks appear only near the chosen playback time.
-- **Recent clips:** reopen a retained upload, its saved counting line, and its drawings after restarting the app.
-- **Saving:** annotations save automatically to a validated local JSON sidecar for the uploaded clip and survive page reloads. **Undo** removes the most recent mark. **Export annotations** downloads editable JSON with the counting line and notes. The source video is unchanged; drawings are not yet exported as a burned-in movie.
-- **Demo:** **Watch the demo** opens a 12-second illustrated walkthrough, with a downloadable MP4. It demonstrates the workflow with example counts, not measured accuracy. The asset is at `app/web/demo.mp4`; `scripts/build_demo.py` regenerates it with Pillow and FFmpeg.
+## Live camera
 
-FFmpeg is installed on this Mac. For fresh native installations, install it through your package manager (for example, `brew install ffmpeg` on macOS). The Docker image includes it. Crosscut makes a cached, browser-compatible H.264/AAC MP4 for playback, while counting reads the original upload. Preparing long clips may take time. Without FFmpeg, browser-supported MP4/WebM sources can be tried directly; other formats show an actionable playback error. Originals, playback copies, and annotation sidecars share the upload retention lifecycle.
+Select **Live camera → Start**. Crosscut opens the default camera, draws person boxes and temporary tracking numbers, and counts each confirmed entry into the circle. Staying inside counts once; leaving and returning counts again. **Adjust circle** supports dragging, arrow keys, and a radius slider. Settings persist in `data/circle.json`; changing the area resets its tracking state. **Stop** releases the camera. Restarting begins a new session at zero and preserves history.
 
-The project directory and existing `passby.sqlite3` filename remain unchanged so existing records are preserved. The app, launcher, browser title, and exported files use Crosscut.
-
-## Camera and advanced configuration
-
-The default source is webcam index `0`. Camera mode keeps the counter, preview, circle adjustment, and Start/Stop controls. Video mode provides an upload and counting line. To change advanced options, stop the app and edit `config.yaml`, then relaunch:
-
-- `source: 1` selects another USB camera.
-- `source: /absolute/path/to/doorway.mp4` processes a recording.
-- An RTSP/HTTP URL uses a network camera supported by OpenCV.
-- `source: demo` enables the labeled animated demo. Demo records are kept separate from camera records.
-- Use **Adjust circle** to drag the circle or move it with arrow keys. Resize it with the slider, then click **Done**. This works before or during capture. Changes are saved to `data/circle.json` and restored on relaunch. Editing the area starts fresh tracking in that area; people already inside can count again.
-- `circle.center` and `circle.radius` in `config.yaml` set initial defaults. The saved circle preference takes precedence. Radius is a fraction of the shorter image dimension so the area stays circular.
-- `snapshots: false` disables saved images. `retention_days` controls automatic cleanup.
-
-Use a fixed camera looking at one doorway. API access to records and CSV exports remains available through `/api/events`, `/api/stats`, and `/api/export`. Do not commit camera passwords.
-
-YOLO weights are downloaded once if missing. Internet access is needed for dependencies/model acquisition, not for video processing. To prepare a fresh checkout for offline use:
-
-```sh
-curl -fL https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11n.pt -o yolo11n.pt
-```
-
-The installed model can also be selected by a local path in `config.yaml`. Ultralytics synchronization is disabled and the UI uses no external fonts, scripts, or services. A network camera naturally still requires a connection to that camera. Native macOS is recommended for USB webcams; Docker Desktop does not directly expose the Mac webcam.
-
-## What Level 1 includes
-
-- YOLO person detection and persistent ByteTrack tracking.
-- Confirmed circle entries, including people first detected inside, with boundary jitter protection, confirmed exits, and stale-track expiry. A tracked person can leave and re-enter repeatedly.
-- Simple Start/Stop screen with a live MJPEG feed, person boxes, tracking numbers, counting circle, and session counter.
-- A **History** button opens saved snapshots and sessions, with a session filter, pagination, and CSV export. Older line-counting events stay labeled as earlier line crossings.
-- A circle flash, animated **+1** (or **+N** for simultaneous counts), and a brief confirmation appear when the total increases. Motion is reduced when the device requests it.
-- Optional snapshots, scored by size, sharpness, and confidence, with padded crops. Each entry gets a new selection window. The image is selected from observations **up to the entry**, not from future frames. Tiny crops may have no snapshot; the count is still recorded.
-- SQLite events, session IDs, source video timestamps, and redacted settings audit logs.
-- Automatic deletion of old events, images, and settings logs on startup and every minute (default seven days). This is logical deletion, not secure disk erasure or backup deletion.
-- Source failures shown in the dashboard; file sources finish at EOF. Restart is manual, avoiding silent recounting on replay.
-- Loopback-only launch and Docker port mapping; Host, Origin, cross-site request, and snapshot filename checks. No account system. Do not expose it publicly.
+## Simple project layout
 
 ```text
-Camera / video → OpenCV capture → YOLO + ByteTrack → crossing state machine
-                                                           ↓
-                                              crop selection + SQLite
-                                                           ↓
-                                             FastAPI → local dashboard
+launch.command   Start the local app
+README.md        Setup and feature guide
+config.yaml      Camera, detector, counting, and retention settings
+pyproject.toml   Python dependencies and packaging
+netlify.toml     Public demo deployment
+app/             Counting engine, API, and one browser script
+  web/media/     One shared copy of the sample and walkthrough
+site/            Public page and stylesheet
+  assets/        Generated media copies; ignored by Git
+tools/          Build/evaluation commands, Docker, dependency lock
+tests/          Automated regression checks
+data/           Private runtime files, model weights, generated builds
 ```
 
-Data is in `data/passby.sqlite3` and `data/snapshots/`. Set `PASSBY_DATA_DIR` to relocate it. Snapshots depict people: use an appropriate placement and retention policy. Count-only mode avoids saved images. Face blurring is not included in Level 1.
+Build outputs, evaluation fixtures, recordings, and model weights live under `data/`. The environment and Python caches are hidden/generated. Source modules stay separate where they represent distinct responsibilities. Existing databases and uploads retain their original names and remain available.
 
-## Counting details and limits
+## Configuration and data
 
-The counting area is a true circle in image pixels. A person's bounding-box center must be inside for `circle.min_inside_frames` processed observations (default 3). They count once while inside. To count again, their center must leave beyond the circle plus its hysteresis margin for `circle.min_exit_frames` observations (default 3), then come back inside. This prevents small edge jitters from adding counts. An appearance shorter than the confirmation period may be missed.
+Stop the app before editing `config.yaml`:
 
-Brief tracking gaps preserve counted state; IDs missing beyond `circle.max_gap_frames` expire. A person returning after tracking is lost can count again. Detection errors, ID changes, occlusion, crowds, poor light, and skipped frames can still miss or duplicate entries. Tracking numbers are not identities. Session totals are entries, not occupancy or unique people.
+- `source: 0` selects the default webcam; `1` selects another. A local file path or supported RTSP/HTTP URL selects an advanced source. Network cameras require network access. Do not commit camera passwords.
+- `source: demo` enables labeled synthetic camera tracks without a model. These events remain marked synthetic.
+- `model` defaults to `data/models/yolo11n.pt`; any compatible local model path can be supplied. Ultralytics synchronization is disabled.
+- `confidence`, `resize_width`, and `frame_skip` control detection. Uploaded video mode processes every frame without playback pacing.
+- `snapshots: false` provides count-only operation. Otherwise padded crops are scored by size, sharpness, and confidence using observations up to the entry; tiny crops may produce no image while retaining the count.
+- `retention_days` defaults to 7. Events, images, settings logs, uploads, playback copies, previews, and annotations expire together on startup and during periodic cleanup; the currently selected clip stays available. This is logical deletion, not secure erasure or backup deletion.
+- `circle.center`, `circle.radius`, hysteresis, and confirmation settings set initial camera defaults. Saved circle preferences take precedence. Radius is a fraction of the shorter image dimension, keeping a true circle.
 
-A restart starts fresh tracking but keeps event history. Replaying a recording adds another session. Event timestamps use wall-clock UTC; `source_seconds` refers to position in a recording. New circle events use `direction=entry` and `counting_mode=circle`; existing events retain their previous `in`/`out` labels and `counting_mode=line`.
+Runtime files are in `data/passby.sqlite3`, `data/snapshots/`, and `data/uploads/`. Set `PASSBY_DATA_DIR` to relocate database/uploads/snapshots/preferences; the model uses its separately configured path. No face recognition, re-identification, or face blurring is provided. Place cameras appropriately and choose a suitable retention policy.
 
-## Verification and evaluation
+The app accepts local hosts and same-origin requests only, validates snapshots and uploaded names, and provides no account system. Launch binds to loopback. Do not expose the Python server publicly. The public Netlify site is a static demonstration, not the processing engine.
+
+## Counting behavior and limits
+
+Video mode uses finite-line crossings with a dead band, minimum track observations, cooldown, and stale-track expiry. Camera mode requires the box center to remain inside for 3 observations by default; a confirmed exit beyond the circle plus hysteresis rearms the track. Brief gaps preserve counted state. A track lost beyond the configured expiry can count again.
+
+Counts represent passes/entries, not occupancy or unique people. Crowds, occlusion, low light, partial people, ID changes, brief appearances, and detector errors may miss or duplicate events. Session timestamps are UTC; `source_seconds` locates events within a recording. New circle events use `direction=entry` and `counting_mode=circle`; older directional events retain `in`/`out` and `line` labels. Replaying adds a new session rather than overwriting earlier results.
+
+The count flashes and shows +1 or +N feedback; reduced-motion preferences are respected. APIs include `/api/events`, `/api/sessions`, `/api/stats`, and `/api/export`, with optional session filtering. CSV and snapshots remain available through History.
+
+## Verify and rebuild
 
 ```sh
 .venv/bin/python -m pytest -q
+# Re-render the walkthrough using the actual bundled sample and detector:
+.venv/bin/python tools/manage.py demo
+# Build the public media copies and deployment ZIP:
+python3 tools/manage.py package
 ```
 
-The suite covers validated local uploads, video completion and cancellation, line selection, two-way recorded crossings, session exports, circle entries, re-entries, boundary jitter, track expiry, multiple people, retained legacy line behavior, retention, API controls, local access checks, CSV/snapshot delivery, and a synthetic end-to-end entry with snapshot persistence.
+The suite covers camera circle entries/re-entries, boundary jitter, track expiry, finite line crossings in both directions, upload validation, completion/cancellation, local access checks, playback ranges, retained annotations/lines, snapshots, sessions, exports, and the bundled sample upload. The latest suite has **53 passing tests**. The demo renderer writes a local model-run report to `data/builds/sample-check.json`.
 
-A separate real-model smoke check uses the public Ultralytics bus image:
+Compare exported results with hand-labeled crossings:
 
 ```sh
-curl -fL https://ultralytics.com/images/bus.jpg -o eval/fixtures/bus.jpg
-.venv/bin/python -m eval.smoke_detector
+.venv/bin/python -m tools.evaluate events.csv truth.csv --session SESSION_ID --tolerance 1.0
 ```
 
-The fixture directory exists in this checkout; create `eval/fixtures` first in a fresh one. This smoke check verifies detection/tracking execution, **not counting accuracy**. Sources: [Ultralytics tracking API](https://docs.ultralytics.com/modes/track/) and [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).
+Truth CSV columns are `source_seconds,direction`, using `in`, `out`, or `entry`. Results include precision, recall, extra/duplicate events, missed events, and absolute count error. A matching total alone can hide mistakes. Record the model, configuration, hardware, and throughput alongside a real benchmark. For a separate real-detector smoke test, put the public Ultralytics bus image in `data/fixtures/bus.jpg`, then run `.venv/bin/python -m tools.evaluate --smoke`. This checks detection and the recorded-video EOF path, not real-scene accuracy. Live webcam, RTSP, Raspberry Pi, and Docker runtime accuracy have not been benchmarked here.
 
-For a real benchmark, record 5–10 short consented doorway clips, including groups, re-entries, circle-edge hovering, and poor lighting. Hand-label `source_seconds,direction` in a truth CSV, one row per confirmed appearance, with `direction` set to `entry`. Run each file once, download `/api/export`, and copy the relevant `session_id` from that CSV:
+The dependency versions tested on this Mac are preserved in `tools/requirements-lock.txt` (platform-specific). For offline setup, install dependencies and pre-download the selected model into its configured path first.
+
+## Docker and publishing
 
 ```sh
-.venv/bin/python -m eval.compare events.csv truth.csv --session SESSION_ID --tolerance 1.0
+docker compose -f tools/compose.yaml up --build
 ```
 
-This matches passes by direction within a time tolerance and reports precision, recall, extra/duplicate events, misses, and absolute count error. Report these separately; a matching total alone can hide mistakes. Run with snapshots and settings you intend to use. Record achieved FPS from `/api/status` and the device alongside the results; playback is paced to source FPS, so reported FPS is throughput including playback pacing, not maximum detector speed.
+Docker includes FFmpeg and maps port 8000 to localhost. Runtime data and configuration mount from the project root. Put optional recordings in `data/videos/` and select `/passby/data/videos/example.mp4` inside the container. Linux USB cameras can use the commented device mapping in `tools/compose.yaml`; Docker Desktop does not directly expose a Mac webcam. Native macOS is recommended. Docker needs network access for initial dependencies and weights. Review upstream Ultralytics licensing before distributing a derived application.
 
-| Check | Current result |
-| --- | --- |
-| Automated suite | 52 passed |
-| Public image, actual YOLO + ByteTrack | 4 tracked people detected in local smoke run |
-| Browser UI | Circle dragging/resizing, entry feedback, session filtering, and saved snapshots verified in isolated demo |
-| Real doorway counting accuracy | Not yet measured |
-| Live webcam / RTSP | Camera could not be opened from this session; error and retry UI verified. Live detection awaits camera access. |
-| Raspberry Pi / Docker image | Provided configuration; not yet runtime-verified |
+Netlify builds with `python tools/manage.py site` and publishes `site/`. Media comes from the single canonical `app/web/media/` directory. For a manual deployment, upload **data/builds/crosscut-netlify.zip** after running `package`. This ZIP contains only the public page, stylesheet, sample, and walkthrough. Source downloads link to the public GitHub repository; no source ZIP is stored on Netlify. Local recordings, snapshots, databases, model weights, evaluation fixtures, environments, and generated archives are excluded from Git.
 
-## Docker
-
-```sh
-docker compose up --build
-```
-
-Starts with the default camera configuration, stores data in `./data`, and maps port 8000 to localhost only. Put recordings in `videos/` and configure their container paths as `/passby/videos/example.mp4` in `config.yaml`. For a browser-only Docker demo, set `source: demo` before starting. Linux USB cameras require the device mapping shown in `compose.yaml`. Docker setup needs network access to obtain dependencies and weights. For offline real detection, mount the predownloaded model into `/passby/yolo11n.pt`. Check the upstream Ultralytics licensing terms before redistributing a derived application.
-
-Level 2 re-identification, multi-camera operation, occupancy estimation, authentication, and Raspberry Pi optimization remain future work.
-
-## Public deployment
-
-The Netlify publication is the static `site/` demo/download page. The Python/Torch counting engine runs locally and is not deployed as a Netlify function. `netlify.toml` points at the static site. Run `python scripts/package_publication.py` to regenerate the reviewed source download and `crosscut-netlify.zip` for Netlify Drop. Local recordings, snapshots, databases, model weights, virtual environments, and evaluation fixtures are excluded from publication. A manual Netlify Drop is a separate deployment from a GitHub push.
-
-Published project locations:
-- GitHub source: https://github.com/kaanand0819/Crosscut
-- Netlify public demo: https://crosscut-ka.netlify.app/
-- Portfolio project entry: https://kaanand-portfolio.netlify.app/#projects
-
-The Netlify deployment contains only the public walkthrough site and media. The source download link points to GitHub. `--private-source` packages a walkthrough without public source links when the repository is private. Generated ZIP files remain excluded from Git.
+A GitHub push and a manual Netlify Drop are separate operations; future pushes do not automatically redeploy a manually deployed site. Multi-camera operation, re-identification, occupancy, authentication, and Raspberry Pi optimization remain future work.

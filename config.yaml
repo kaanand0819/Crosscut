@@ -1,7 +1,7 @@
 # The default camera opens when you press Start.
 # Advanced sources: demo, an absolute video path, or an RTSP/HTTP URL.
 source: 0
-model: yolo11n.pt
+model: data/models/yolo11n.pt
 confidence: 0.3
 resize_width: 960
 frame_skip: 0

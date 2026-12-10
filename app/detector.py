@@ -8,6 +8,8 @@ class Detector:
         os.environ["YOLO_OFFLINE"] = "true"
         from ultralytics import YOLO, settings
         settings.update({"sync": False})
+        from pathlib import Path
+        Path(config.model).parent.mkdir(parents=True, exist_ok=True)
         self.model = YOLO(config.model)
         self.config = config
 

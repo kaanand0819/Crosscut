@@ -5,8 +5,8 @@ __pycache__/
 data/
 *.pt
 .DS_Store
-eval/fixtures/
-
-# Generated publishing bundles
-site/downloads/*.zip
+# Public media copies are generated from app/web/media.
+site/assets/
+# Previous publication paths remain ignored.
+site/downloads/
 crosscut-netlify.zip

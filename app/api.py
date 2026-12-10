@@ -83,9 +83,11 @@ def create_app(config=None, data_dir=None):
 
     @app.get("/assets/{name}")
     def asset(name: str):
-        if name not in {"style.css","app.js","studio.js","demo.mp4","demo-poster.jpg"}:
-            raise HTTPException(404)
-        return FileResponse(WEB/name)
+        if name in {"style.css", "app.js"}:
+            return FileResponse(WEB/name)
+        if name in {"demo.mp4", "demo-poster.jpg", "sample.mp4", "sample.jpg"}:
+            return FileResponse(WEB/"media"/name)
+        raise HTTPException(404)
 
     @app.get("/api/videos")
     def recent_videos():

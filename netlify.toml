@@ -1,4 +1,5 @@
 [build]
+  command = "python tools/manage.py site"
   publish = "site"
 
 [[headers]]
@@ -9,6 +10,6 @@
     X-Frame-Options = "DENY"
 
 [[headers]]
-  for = "/downloads/*"
+  for = "/assets/sample.mp4"
   [headers.values]
     Content-Disposition = "attachment"

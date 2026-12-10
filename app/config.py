@@ -45,7 +45,7 @@ class SnapshotConfig(BaseModel):
 
 class Config(BaseModel):
     source: int | str = 0
-    model: str = "yolo11n.pt"
+    model: str = "data/models/yolo11n.pt"
     confidence: float = Field(.3, gt=0, le=1)
     resize_width: int = Field(960, ge=160, le=3840)
     frame_skip: int = Field(0, ge=0, le=30)

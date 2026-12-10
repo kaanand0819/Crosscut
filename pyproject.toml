@@ -16,7 +16,7 @@ test = ["pytest>=8,<10", "httpx>=0.27,<1"]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-app = ["web/*"]
+app = ["web/*", "web/media/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

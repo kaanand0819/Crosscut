@@ -191,3 +191,18 @@ def test_recent_clips_keep_their_saved_line(client,video_bytes):
     assert clips[0]['line']['start']==[.3,.1]
     client.put('/api/videos/'+info['id']+'/annotations',json={'marks':[]})
     assert len(client.get('/api/videos').json())==1
+
+
+def test_bundled_sample_is_playable_and_uses_the_regular_upload_pipeline(client):
+    response=client.get('/assets/sample.mp4',headers={'Range':'bytes=0-127'})
+    assert response.status_code==206 and response.content[4:8]==b'ftyp'
+    data=client.get('/assets/sample.mp4').content
+    response=client.post('/api/videos',content=data,headers={'X-Filename':'Airport sample.mp4'})
+    assert response.status_code==200,response.text
+    info=response.json()
+    assert info['width']==1280 and info['height']==720
+    assert 8<info['duration_seconds']<9
+    selected=client.post('/api/videos/'+info['id']+'/select',json={'line':{'start':[.5,.45],'end':[.5,1]}})
+    assert selected.status_code==200 and selected.json()['video_name']=='Airport sample.mp4'
+    assert client.get('/assets/sample.jpg').status_code==200
+    assert client.get('/assets/not-public.mp4').status_code==404

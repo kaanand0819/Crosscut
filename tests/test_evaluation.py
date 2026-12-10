@@ -1,4 +1,4 @@
-from eval.compare import compare
+from tools.evaluate import compare
 
 
 def test_equal_counts_can_hide_missed_and_false_passes():

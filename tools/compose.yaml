@@ -1,12 +1,13 @@
 services:
   passby:
-    build: .
+    build:
+      context: ..
+      dockerfile: tools/Dockerfile
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
-      - ./data:/passby/data
-      - ./config.yaml:/passby/config.yaml:ro
-      - ./videos:/passby/videos:ro
+      - ../data:/passby/data
+      - ../config.yaml:/passby/config.yaml:ro
     # Linux USB cameras: uncomment and adjust.
     # devices:
     #   - /dev/video0:/dev/video0
