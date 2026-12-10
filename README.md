@@ -154,3 +154,10 @@ Level 2 re-identification, multi-camera operation, occupancy estimation, authent
 ## Public deployment
 
 The Netlify publication is the static `site/` demo/download page. The Python/Torch counting engine runs locally and is not deployed as a Netlify function. `netlify.toml` points at the static site. Run `python scripts/package_publication.py` to regenerate the reviewed source download and `crosscut-netlify.zip` for Netlify Drop. Local recordings, snapshots, databases, model weights, virtual environments, and evaluation fixtures are excluded from publication. A manual Netlify Drop is a separate deployment from a GitHub push.
+
+Published project locations:
+- GitHub source: https://github.com/kaanand0819/Crosscut
+- Netlify public demo: https://crosscut-ka.netlify.app/
+- Portfolio project entry: https://kaanand-portfolio.netlify.app/#projects
+
+The Netlify deployment contains only the public walkthrough site and media. The source download link points to GitHub. `--private-source` packages a walkthrough without public source links when the repository is private. Generated ZIP files remain excluded from Git.
